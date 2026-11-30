@@ -3,10 +3,11 @@ name: enterprise-admin-system
 description: >-
   Technology-agnostic, end-to-end engineering playbook for rapidly designing, building,
   verifying, migrating, and operating general-purpose enterprise management and back-office
-  systems (ERP, OA, CRM, HR/Finance/Approval/Operations portals). Covers 7 delivery phases
-  (discovery & stack lock, core infrastructure, master-detail aggregates, workflow & RBAC,
-  calculation & snapshots, frontend UX & contracts, real-DB/concurrency/security verification,
-  legacy migration & production ops) plus a comprehensive battle-tested pitfalls catalog.
+  systems (ERP, OA, CRM, HR/Finance/Approval/Operations portals). Covers 8 delivery phases
+  (Phase 0-7: discovery & stack lock, core infrastructure, master-detail aggregates, workflow & RBAC,
+  calculation & snapshots, frontend UX & contracts, concurrency/security acceptance,
+  legacy migration & production ops), an evidence-based legacy-rewrite method, and a
+  battle-tested pitfalls catalog.
   Use this skill whenever the user wants to build a new enterprise/admin/back-office management
   system from scratch, modernize or rewrite a legacy internal business system, design RBAC/data-scope/
   approval/config/settlement modules, or review and harden an existing management system
@@ -31,8 +32,10 @@ description: >-
 3. **单一真相源（Single Source of Truth）**
    - 核心计算公式全系统只保留一份纯逻辑实现（试算预览、正式落库、批处理、统计报表 100% 复用）。
    - 权限范围、待办列表与写侧审批守卫共享同一套业务谓词，杜绝「列表看得见、点操作却报无权或无数据」。
-4. **真库、并发与负面安全测试不可省略**
-   - 内存数据库、Mock 接口与纯单测会系统性掩盖 SQL 方言、锁语义、序列化类型漂移与越权漏洞。每个核心里程碑必须经过**真实目标数据库**、**并发双击压测**与**多角色反向越权测试**。
+4. **真库、并发与负面安全测试不可省略，且真库验证必须随阶段进行**
+   - 内存数据库、Mock 接口与纯单测会系统性掩盖 SQL 方言、锁语义、序列化类型漂移、空值语义与越权漏洞。
+   - **真库联调不是最后一个阶段**：从 Phase 1 起，每个阶段的退出门禁都包含「空库跑通全量迁移 + 关闭 Mock 走查本阶段全部页面」。把真库验证攒到最后，问题会在同一天集中爆发，且很难判断是哪一阶段引入的。
+   - 并发双击压测与多角色反向越权矩阵在 Phase 6 做专项验收，但核心写接口在开发时就要带上对应单测。
 5. **配置可演进、历史可回溯、迁移不可变**
    - 所有数据库 Schema 变更走不可变版本化迁移；影响历史结果的配置带生效日期与快照；上线切换与备份恢复脚本必须具备幂等性与演练闭环。
 
@@ -47,6 +50,8 @@ description: >-
 - **阻塞开工项（必须先拍板）**：组织/用户与多角色权限模型、核心涉钱/核心台账计算口径、是否承接旧系统历史数据及冲突策略、部署拓扑（单机容器/云托管/内网）与合规红线。
 - **非阻塞项（可配置化推进）**：具体费率/阈值/审批节点/字典项/开关策略——将其抽象为后台可维护配置，先行开发，不阻塞主干进度。
 - **若为旧系统重构，先列三张清单**：**必须带走**（经生产验证的业务规则与数据资产）、**必须修正**（旧系统并发/权限/硬编码/数据模型缺陷）、**必须丢掉**（旧平台历史技术包袱）。
+- **若为旧系统重构，业务规则一律「有依据才实现」**：需求/规格文档会写错、会漏写，每条规则都要注明依据（旧系统源码对象名，或生产数据的聚合统计结果），查不到就标「待确认」并先做不依赖它的部分，**绝不凭常识补一条规则**。配置值只认生产环境，开发/测试环境的值只能作比对。详见 [06-旧系统重构与 AI 协作](./references/06-legacy-rewrite-and-ai-collaboration.md)。
+- **账号与人员身份的关系必须在开工前拍板**：登录名是否就是员工号/工号、纯系统账号（如 `admin`）是否允许不关联人员、一人能否多账号。这个决定会贯穿认证、数据权限（「本人」如何判定）、审批人解析与历史数据迁移，后改代价极高。
 
 ### 2.2 技术栈适配映射表（任意替换，保持抽象等价）
 
@@ -64,9 +69,15 @@ description: >-
 
 ---
 
-## 三、全生命周期 7 阶段实施路线图
+## 三、全生命周期 8 阶段实施路线图（Phase 0-7）
 
-按以下 7 个阶段推进，每个阶段完成「退出门禁」后再进入下一阶段：
+按以下 8 个阶段推进，每个阶段完成「退出门禁」后再进入下一阶段。
+
+> **每个阶段（Phase 1 起）都隐含两条通用门禁**，表中不再重复：
+> 1. 在**全新空库**上跑通全量迁移，并在**已有数据的老库**上跑通增量升级；
+> 2. 启动真实后端 + **禁用 Mock** 的前端，逐页打开本阶段新增/改动的页面，核心写链路走通一次「新建 → 回显 → 修改 → 清空某字段 → 删除」。
+>
+> 本阶段引入的每一张配置表/字典/系统参数，**必须在同一阶段交付维护界面**（见 01 文档 §3.2），不能留到「以后补」。
 
 | 阶段 | 核心目标与交付物 | 必读参考手册 | 退出门禁（Exit Gate） |
 | --- | --- | --- | --- |
@@ -76,7 +87,7 @@ description: >-
 | **Phase 3**<br>流程、审批与状态机 | 显式状态机守卫、通用审批流引擎（或签/会签/自动通过/模板安全维护）、审批任务表与待办视图 | [02-权限与审批流](./references/02-auth-rbac-and-workflow.md) | 状态流转与审批任务表一致；列表待办与批量审批口径零矛盾；模板变更不破坏历史外键 |
 | **Phase 4**<br>领域计算与台账报表 | 单一计算引擎（预览与落库同源）、计算快照持久化、精确十进制分摊/汇总、周期锁定与导出 | [01-架构与数据建模](./references/01-architecture-and-data-modeling.md) | 预览与落库分毫不差；修改规则后历史单据数值零漂移；导出具备公式注入防护 |
 | **Phase 5**<br>前端体验与选择器治理 | 全站统一可搜索选择器替换手工填码、业务列表合理默认筛选与重置语义、表单对齐、工作台与角色自适应导航 | [03-前端体验与契约](./references/03-frontend-ux-and-contracts.md) | 零高频裸码手工输入；默认筛选首行可见且可清空/重置；全站无契约漂移 |
-| **Phase 6**<br>真库、并发与安全验收 | 真实目标数据库联调、模型-表列自动核对、全页无 Mock 走查、关键写接口并发压测、多角色正/反向 RBAC 矩阵验证 | [04-踩坑总表与验证体系](./references/04-pitfalls-and-verification.md) | 真库全页 200 无 500；5~10 并发写零重复落库；多角色越权 403/404 全拦截 |
+| **Phase 6**<br>并发与安全专项验收 | 全站无 Mock 回归走查、模型-表列自动核对、关键写接口并发压测、多角色正/反向 RBAC 矩阵验证 | [04-踩坑总表与验证体系](./references/04-pitfalls-and-verification.md) | 真库全页 200 无 500；5~10 并发写零重复落库；多角色越权 403/404 全拦截 |
 | **Phase 7**<br>生产交付与可选迁移 | 容器/反代构建、CI 全栈门禁、自动备份与无损恢复演练；（若替换旧系统）幂等历史迁移、零容差多维对账与割接 SOP | [05-迁移割接与生产运维](./references/05-migration-cutover-and-ops.md) | CI 全绿；备份恢复演练 0 差异；迁移对账 0 差异且本地含真数据预览严格仅监听回环 |
 
 ---
@@ -88,12 +99,14 @@ description: >-
 - **前后端契约、序列化陷阱、统一选择器与列表/表单 UX**：[references/03-frontend-ux-and-contracts.md](./references/03-frontend-ux-and-contracts.md)
 - **真库暴露的高频踩坑总表与 4 层验证门禁**：[references/04-pitfalls-and-verification.md](./references/04-pitfalls-and-verification.md)
 - **旧系统历史迁移、零容差对账、容器部署、CI 与备份演练**：[references/05-migration-cutover-and-ops.md](./references/05-migration-cutover-and-ops.md)
+- **旧系统重构的「依据优先」方法、生产数据隐私边界、项目记忆文档与 AI 协作约定**：[references/06-legacy-rewrite-and-ai-collaboration.md](./references/06-legacy-rewrite-and-ai-collaboration.md)
+- **可直接复用的模板与脚本**（架构契约、上线签字清单、越权矩阵、实体-表列核对 SQL）：[assets/](./assets/)
 
 ---
 
 ## 五、交付前通用红线快查（Quick Gate Checklist）
 
-在任何里程碑或版本合入前，逐条核验以下 12 项红线：
+在任何里程碑或版本合入前，逐条核验以下 15 项红线：
 
 1. **迁移不可变**：严禁修改已提交/已执行的版本迁移脚本；结构或种子调整一律追加新版本幂等迁移。
 2. **绝不 `MAX+1` 取号**：所有业务流水号由独立原子序列表生成，并在并发下验证零重号、零死锁。
@@ -101,9 +114,12 @@ description: >-
 4. **精确十进制**：所有金额、税额、比例、配额全链路使用精确十进制，禁用二进制浮点运算。
 5. **DataScope 括号安全**：行级权限 SQL 拼装必须用括号隔离原始 `WHERE` 子句，防止原条件含 `OR` 穿透隔离。
 6. **待办与审批同口径**：审批列表查询条件与审批执行校验逻辑严格一致，不展示当前人无权审批的单据。
-7. **ID 与空值契约安全**：前端禁止用 `typeof id === 'number'` 判别持久化行/树节点，禁止用 `=== null` 判别可能被后端省略的空字段，分页总数显式转数字。
+7. **ID 与空值契约安全**：前端禁止用 `typeof id === 'number'` 判别持久化行/树节点，禁止用 `=== null` 判别可能被后端省略的空字段（包括整个 `data`），禁止用 `undefined` 兼作「加载中」标记，分页总数显式转数字。
 8. **最小权限基线**：每个业务角色预置最小必要权限，高危权限（账号/角色/系统参数/历史修正）严格隔离，并通过多角色反向越权用例验证。
 9. **明细就地同步**：聚合单据保存与流程模板维护均按主键就地增改删，禁止整删重建破坏历史关联。
 10. **无 Mock 真库走查**：每个上线版本均通过真实目标数据库 + 禁用 Mock 的前端构建验证，且模型字段与真实库列零拼写差异。
 11. **隐私与网络隔离**：本地载入真实业务数据联调时，数据库、后端与前端预览网关必须全部严格绑定 `127.0.0.1`，关闭公开 API 文档与 SQL 明文日志，真实数据绝不进入 Git 或日志。
 12. **可备份、可恢复、可回滚**：生产发版前有压缩校验备份，定期在独立临时库跑无损恢复演练；历史迁移割接前清零旧系统在途审批单据。
+13. **「清空」必须真的落库**：核对 ORM 的更新策略（很多 ORM 默认跳过 `null` 字段），用户可清空的字段要能写回 `NULL`；前端「默认选项」不得用空字符串冒充 `NULL` 去撞数据库约束。
+14. **配置必有维护入口**：任何配置表/字典/系统参数都有界面可维护；涉钱配置走「新增生效版本」，修正历史版本是独立的高危权限。
+15. **业务规则有依据**（重构旧系统时）：每条规则可追溯到旧系统源码或生产数据统计，无依据的标「待确认」，不凭常识实现。
