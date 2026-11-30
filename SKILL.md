@@ -6,8 +6,10 @@ description: >-
   systems (ERP, OA, CRM, HR/Finance/Approval/Operations portals). Covers 8 delivery phases
   (Phase 0-7: discovery & stack lock, core infrastructure, master-detail aggregates, workflow & RBAC,
   calculation & snapshots, frontend UX & contracts, concurrency/security acceptance,
-  legacy migration & production ops), an evidence-based legacy-rewrite method, and a
-  battle-tested pitfalls catalog.
+  legacy migration & production ops), an evidence-based legacy-rewrite method, a
+  battle-tested pitfalls catalog, and two cross-cutting rules: pages explain themselves through
+  layout (cut slogans, hint text and secondary labels), and every decision must improve UX, DX
+  and AX (agent experience) together without breaking anything.
   Use this skill whenever the user wants to build a new enterprise/admin/back-office management
   system from scratch, modernize or rewrite a legacy internal business system, design RBAC/data-scope/
   approval/config/settlement modules, or review and harden an existing management system
@@ -38,6 +40,14 @@ description: >-
    - 并发双击压测与多角色反向越权矩阵在 Phase 6 做专项验收，但核心写接口在开发时就要带上对应单测。
 5. **配置可演进、历史可回溯、迁移不可变**
    - 所有数据库 Schema 变更走不可变版本化迁移；影响历史结果的配置带生效日期与快照；上线切换与备份恢复脚本必须具备幂等性与演练闭环。
+6. **页面靠布局说话，不靠文字解释**
+   - **砍掉标语、提示文字和次要标签**：页头口号、「本页用于……」说明段落、复述字段名的占位符与帮助文字、每行都一样的状态标签、页面标题 / 面包屑 / 菜单三处重复的同一名称。
+   - **页面非得靠这些文字才看得懂，就去改布局**：调整顺序、分组、默认值与控件选型，而不是把文字补回来。
+   - 只保留随状态变化、用户无法从布局推出的信息：校验错误、禁用原因、空状态的下一步操作、不可逆或涉钱操作的影响面。详见 [03 文档 §四](./references/03-frontend-ux-and-contracts.md)。
+7. **每个决定都同时提升 UX、DX 和 AX，而且不能弄坏任何东西**
+   - **UX**（用户体验）：业务人员少读字、少记码、更快完成任务。**DX**（开发者体验）：少一份要翻译和维护的文案、少一处会过期的说明，规则沉淀进组件与契约而不是散在各页面。**AX**（智能体体验）：AI 编码助手、浏览器 / 测试智能体和调用接口的 Agent 能靠语义化结构（角色、可访问名称、统一契约与错误码）直接理解和操作系统，不必从装饰性文字里猜。
+   - 只改善其中一方、让另一方变差的方案不算完成，换方案。
+   - 「不弄坏」要有证据：改之前查清谁依赖被改的东西（测试与智能体的文本定位、i18n key、快照、文档截图、接口调用方），先迁移依赖再动手；改完跑本阶段门禁。
 
 ---
 
@@ -86,7 +96,7 @@ description: >-
 | **Phase 2**<br>主数据与核心聚合 | 人员/组织/主档及「主表 + 多明细子表」聚合单据 CRUD、轻量选项接口 `/options`、软删除与名称回显 | [01-架构与数据建模](./references/01-architecture-and-data-modeling.md)<br>[03-前端体验与契约](./references/03-frontend-ux-and-contracts.md) | 明细保存采用就地 Diff 同步（不破坏子记录 ID/外键）；主档支持软删后重用编码 |
 | **Phase 3**<br>流程、审批与状态机 | 显式状态机守卫、通用审批流引擎（或签/会签/自动通过/模板安全维护）、审批任务表与待办视图 | [02-权限与审批流](./references/02-auth-rbac-and-workflow.md) | 状态流转与审批任务表一致；列表待办与批量审批口径零矛盾；模板变更不破坏历史外键 |
 | **Phase 4**<br>领域计算与台账报表 | 单一计算引擎（预览与落库同源）、计算快照持久化、精确十进制分摊/汇总、周期锁定与导出 | [01-架构与数据建模](./references/01-architecture-and-data-modeling.md) | 预览与落库分毫不差；修改规则后历史单据数值零漂移；导出具备公式注入防护 |
-| **Phase 5**<br>前端体验与选择器治理 | 全站统一可搜索选择器替换手工填码、业务列表合理默认筛选与重置语义、表单对齐、工作台与角色自适应导航 | [03-前端体验与契约](./references/03-frontend-ux-and-contracts.md) | 零高频裸码手工输入；默认筛选首行可见且可清空/重置；全站无契约漂移 |
+| **Phase 5**<br>前端体验与选择器治理 | 全站统一可搜索选择器替换手工填码、业务列表合理默认筛选与重置语义、表单对齐、工作台与角色自适应导航、全站文字减法（砍标语 / 提示文字 / 次要标签，改布局自解释） | [03-前端体验与契约](./references/03-frontend-ux-and-contracts.md) | 零高频裸码手工输入；默认筛选首行可见且可清空/重置；全站无契约漂移；每页通过「删字测试」（人与只读可访问性树的智能体都能完成主任务） |
 | **Phase 6**<br>并发与安全专项验收 | 全站无 Mock 回归走查、模型-表列自动核对、关键写接口并发压测、多角色正/反向 RBAC 矩阵验证 | [04-踩坑总表与验证体系](./references/04-pitfalls-and-verification.md) | 真库全页 200 无 500；5~10 并发写零重复落库；多角色越权 403/404 全拦截 |
 | **Phase 7**<br>生产交付与可选迁移 | 容器/反代构建、CI 全栈门禁、自动备份与无损恢复演练；（若替换旧系统）幂等历史迁移、零容差多维对账与割接 SOP | [05-迁移割接与生产运维](./references/05-migration-cutover-and-ops.md) | CI 全绿；备份恢复演练 0 差异；迁移对账 0 差异且本地含真数据预览严格仅监听回环 |
 
@@ -96,7 +106,7 @@ description: >-
 
 - **架构边界、配置版本化、快照、取号与数据建模**：[references/01-architecture-and-data-modeling.md](./references/01-architecture-and-data-modeling.md)
 - **认证安全、RBAC、行级数据权限与审批流引擎**：[references/02-auth-rbac-and-workflow.md](./references/02-auth-rbac-and-workflow.md)
-- **前后端契约、序列化陷阱、统一选择器与列表/表单 UX**：[references/03-frontend-ux-and-contracts.md](./references/03-frontend-ux-and-contracts.md)
+- **前后端契约、序列化陷阱、统一选择器、列表/表单 UX，以及文字减法与 UX/DX/AX 三体验检查**：[references/03-frontend-ux-and-contracts.md](./references/03-frontend-ux-and-contracts.md)
 - **真库暴露的高频踩坑总表与 4 层验证门禁**：[references/04-pitfalls-and-verification.md](./references/04-pitfalls-and-verification.md)
 - **旧系统历史迁移、零容差对账、容器部署、CI 与备份演练**：[references/05-migration-cutover-and-ops.md](./references/05-migration-cutover-and-ops.md)
 - **旧系统重构的「依据优先」方法、生产数据隐私边界、项目记忆文档与 AI 协作约定**：[references/06-legacy-rewrite-and-ai-collaboration.md](./references/06-legacy-rewrite-and-ai-collaboration.md)
@@ -106,7 +116,7 @@ description: >-
 
 ## 五、交付前通用红线快查（Quick Gate Checklist）
 
-在任何里程碑或版本合入前，逐条核验以下 15 项红线：
+在任何里程碑或版本合入前，逐条核验以下 17 项红线：
 
 1. **迁移不可变**：严禁修改已提交/已执行的版本迁移脚本；结构或种子调整一律追加新版本幂等迁移。
 2. **绝不 `MAX+1` 取号**：所有业务流水号由独立原子序列表生成，并在并发下验证零重号、零死锁。
@@ -123,3 +133,5 @@ description: >-
 13. **「清空」必须真的落库**：核对 ORM 的更新策略（很多 ORM 默认跳过 `null` 字段），用户可清空的字段要能写回 `NULL`；前端「默认选项」不得用空字符串冒充 `NULL` 去撞数据库约束。
 14. **配置必有维护入口**：任何配置表/字典/系统参数都有界面可维护；涉钱配置走「新增生效版本」，修正历史版本是独立的高危权限。
 15. **业务规则有依据**（重构旧系统时）：每条规则可追溯到旧系统源码或生产数据统计，无依据的标「待确认」，不凭常识实现。
+16. **布局自解释**：页面没有标语、没有「本页用于……」说明段落、没有复述字段名的提示文字和重复的次要标签；遮住所有说明性文字后，新用户和只读可访问性树的智能体都能完成该页主任务。
+17. **UX / DX / AX 同时变好且零破坏**：每项改动都说得出对用户、开发者、智能体各好在哪里；改动前已迁移全部依赖（测试与智能体定位、i18n、快照、接口调用方），改动后本阶段门禁全绿。
