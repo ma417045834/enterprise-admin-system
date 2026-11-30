@@ -1,0 +1,49 @@
+# enterprise-admin-system
+
+一套**跨技术栈、脱离具体业务绑定**的通用企业管理系统（ERP / OA / CRM / 人事 / 财务 / 审批 / 运营后台）全生命周期开发 Skill。
+
+从 Phase 0 需求定界与架构锁型，到核心基建、主从聚合、RBAC 与行级数据权限、通用审批流、单一计算引擎与快照、前后端契约与选择器体验、真库并发与反向越权验证，再到旧系统历史迁移、零容差对账与生产运维闭环，全部以渐进披露结构组织，支持任意后端语言、前端框架与关系型数据库适配。
+
+---
+
+## 目录结构
+
+```text
+enterprise-admin-system/
+├── SKILL.md                                   # 主入口：7 阶段实施路线图、技术栈适配矩阵与 12 条交付红线
+├── README.md                                  # 仓库说明与多端安装方式
+└── references/                                # 按需加载专题手册（渐进披露）
+    ├── 01-architecture-and-data-modeling.md   # 模块化单体边界、单一计算引擎、配置发版化、快照、原子取号、软删与 Diff 同步
+    ├── 02-auth-rbac-and-workflow.md           # 首登改密、RBAC + DataScope、或签/会签/自动通过、待办与审批同口径、模板外键保护
+    ├── 03-frontend-ux-and-contracts.md        # 契约先行、64 位 ID/null 序列化陷阱、统一选择器与名称回显、默认筛选与表单/路由 UX
+    ├── 04-pitfalls-and-verification.md        # 20 类真库与实测高频踩坑总表 + 4 层强制验收门禁
+    └── 05-migration-cutover-and-ops.md        # 旧系统只读迁移、单事务幂等灌库、6 维零容差对账、割接 SOP、容器/CI/备份演练
+```
+
+---
+
+## 安装与使用
+
+### 1. 全局安装（跨项目自动发现）
+
+```bash
+# Antigravity 全局发现路径
+git clone https://github.com/ma417045834/enterprise-admin-system.git \
+  ~/.gemini/config/skills/enterprise-admin-system
+```
+
+也可按需软链或克隆至其他 Agent 的全局或项目级 Skill 目录（如 `.agents/skills/enterprise-admin-system`、`~/.claude/skills/enterprise-admin-system`、`~/.codex/skills/enterprise-admin-system`）。
+
+### 2. 日常同步更新
+
+```bash
+git -C ~/.gemini/config/skills/enterprise-admin-system pull --ff-only
+```
+
+### 3. 触发示例
+
+在任意新项目或存量后台系统对话中直接说明目标与技术栈即可启用：
+
+- 「使用 `enterprise-admin-system` skill，从零规划并开发一套采购与报销管理系统，技术栈用 Go + React + PostgreSQL」
+- 「按 `enterprise-admin-system` 指南审查我们现有后台的 RBAC、行级数据权限、并发锁和审批流设计」
+- 「参考 `enterprise-admin-system` 设计旧系统历史数据迁移与零容差对账方案」
