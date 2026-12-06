@@ -6,7 +6,7 @@
 
 贯穿全程的两条原则：**页面靠布局说话**（砍掉标语、提示文字和次要标签，看不懂就改布局）；**每个决定都同时提升 UX、DX 和 AX（智能体体验），而且不能弄坏任何东西**。
 
-内容提炼自一个真实的旧系统重构项目（内部管理系统，从商业 ERP 平台迁到开源技术栈），踩坑表里的每一条都在真实数据库或真实用户操作下出现过。
+内容提炼自两个完整上线运维的真实企业管理系统项目（涵盖从商业 ERP 迁到开源技术栈的旧系统重构，以及从纸质单据从零建设、容器化部署与持续迭代的绿地项目），踩坑表里的每一条都在真实数据库、真浏览器或生产发版中出现过。
 
 ---
 
@@ -14,15 +14,16 @@
 
 ```text
 enterprise-admin-system/
-├── SKILL.md                                      # 主入口：核心原则（含 UX/DX/AX）、8 阶段（Phase 0-7）路线图、技术栈适配矩阵与 17 条交付红线
+├── SKILL.md                                      # 主入口：核心原则（含 UX/DX/AX）、8 阶段（Phase 0-7）路线图、技术栈适配矩阵与 20 条交付红线
 ├── README.md                                     # 仓库说明与多端安装方式
 ├── references/                                   # 按需加载专题手册（渐进披露）
-│   ├── 01-architecture-and-data-modeling.md      # 模块化单体边界、单一计算引擎、配置发版化与维护入口、快照、原子取号、空值语义、软删与 Diff 同步
-│   ├── 02-auth-rbac-and-workflow.md              # 首登改密、RBAC + DataScope、本人接口、或签/会签/自动通过、待办与审批同口径、模板外键保护
-│   ├── 03-frontend-ux-and-contracts.md           # 契约先行、64 位整数/精确小数/null 省略的序列化陷阱、统一选择器、默认筛选、表格与表单 UX、文字减法与删字测试
-│   ├── 04-pitfalls-and-verification.md           # 28 类真库与实测高频踩坑总表 + 4 层强制验收门禁
-│   ├── 05-migration-cutover-and-ops.md           # 旧系统只读迁移、定长编码与历史快照、单事务幂等灌库、6 维零容差对账、割接 SOP、容器/CI/备份演练
-│   └── 06-legacy-rewrite-and-ai-collaboration.md # 「有依据才实现」的旧系统考据法、生产数据隐私边界、项目记忆文档、AI 多会话协作约定
+│   ├── 01-architecture-and-data-modeling.md      # 模块化单体边界、按阶段迁移号段、单一计算引擎、配置发版化、只追加流水账、幂等键、单位换算与 Diff 同步
+│   ├── 02-auth-rbac-and-workflow.md              # 首登改密、令牌即时撤销、RBAC + DataScope（空绑定 1=0 / 侧信道脱敏 / 附件鉴权）、本人接口与审批流引擎
+│   ├── 03-frontend-ux-and-contracts.md           # 契约先行、OpenAPI 同名覆盖与序列化陷阱、统一选择器、抽屉/子页边界、一页流转、真机 CSS、删字测试与 UI 审核闭环
+│   ├── 04-pitfalls-and-verification.md           # 46 类真库/真机/运维高频踩坑总表 + 4 层强制验收门禁
+│   ├── 05-migration-cutover-and-ops.md           # 旧系统迁移与纸质冷启动割接、零容差对账、容器双拓扑部署、备份同快照演练与安全发版 SOP
+│   ├── 06-legacy-rewrite-and-ai-collaboration.md # 「有依据才实现」方法、原型双轨纪律、隐私边界、项目记忆文档与多会话协作约定
+│   └── 07-dual-ai-coding-and-review.md           # 双 AI 编码、10 维极端死角猎杀、独立只读审核通用方法与专属 Skill 生成蓝图（本地优先、无则引导生成）
 └── assets/                                       # 可直接复用的模板与脚本
     ├── architecture-contract-template.md         # 架构契约文档模板（Phase 0 交付物）
     ├── go-live-signoff-template.md               # 上线前业务签字清单模板

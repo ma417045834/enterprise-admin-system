@@ -98,7 +98,7 @@ description: >-
 | **Phase 4**<br>领域计算与台账报表 | 单一计算引擎（预览与落库同源）、计算快照持久化、精确十进制分摊/汇总、周期锁定与导出 | [01-架构与数据建模](./references/01-architecture-and-data-modeling.md) | 预览与落库分毫不差；修改规则后历史单据数值零漂移；导出具备公式注入防护 |
 | **Phase 5**<br>前端体验与选择器治理 | 全站统一可搜索选择器替换手工填码、业务列表合理默认筛选与重置语义、表单对齐、工作台与角色自适应导航、全站文字减法（砍标语 / 提示文字 / 次要标签，改布局自解释） | [03-前端体验与契约](./references/03-frontend-ux-and-contracts.md) | 零高频裸码手工输入；默认筛选首行可见且可清空/重置；全站无契约漂移；每页通过「删字测试」（人与只读可访问性树的智能体都能完成主任务） |
 | **Phase 6**<br>并发与安全专项验收 | 全站无 Mock 回归走查、模型-表列自动核对、关键写接口并发压测、多角色正/反向 RBAC 矩阵验证 | [04-踩坑总表与验证体系](./references/04-pitfalls-and-verification.md) | 真库全页 200 无 500；5~10 并发写零重复落库；多角色越权 403/404 全拦截 |
-| **Phase 7**<br>生产交付与可选迁移 | 容器/反代构建、CI 全栈门禁、自动备份与无损恢复演练；（若替换旧系统）幂等历史迁移、零容差多维对账与割接 SOP | [05-迁移割接与生产运维](./references/05-migration-cutover-and-ops.md) | CI 全绿；备份恢复演练 0 差异；迁移对账 0 差异且本地含真数据预览严格仅监听回环 |
+| **Phase 7**<br>生产交付与割接运维 | 容器/反代构建、CI 全栈门禁、自动备份与无损恢复演练、证书巡检；旧系统迁移或纸质冷启动 Excel 单事务导入 + 期初建账、零容差多维对账与割接 SOP | [05-迁移割接与生产运维](./references/05-migration-cutover-and-ops.md) | CI 全绿；备份恢复演练 0 差异；对账 0 差异、内部端点外网 404 且本地含真数据预览严格仅监听回环 |
 
 ---
 
@@ -106,17 +106,18 @@ description: >-
 
 - **架构边界、配置版本化、快照、取号与数据建模**：[references/01-architecture-and-data-modeling.md](./references/01-architecture-and-data-modeling.md)
 - **认证安全、RBAC、行级数据权限与审批流引擎**：[references/02-auth-rbac-and-workflow.md](./references/02-auth-rbac-and-workflow.md)
-- **前后端契约、序列化陷阱、统一选择器、列表/表单 UX，以及文字减法与 UX/DX/AX 三体验检查**：[references/03-frontend-ux-and-contracts.md](./references/03-frontend-ux-and-contracts.md)
+- **前后端契约、序列化陷阱、统一选择器、列表/表单 UX、文字减法与 UI 视觉交互审核闭环**：[references/03-frontend-ux-and-contracts.md](./references/03-frontend-ux-and-contracts.md)
 - **真库暴露的高频踩坑总表与 4 层验证门禁**：[references/04-pitfalls-and-verification.md](./references/04-pitfalls-and-verification.md)
 - **旧系统历史迁移、零容差对账、容器部署、CI 与备份演练**：[references/05-migration-cutover-and-ops.md](./references/05-migration-cutover-and-ops.md)
-- **旧系统重构的「依据优先」方法、生产数据隐私边界、项目记忆文档与 AI 协作约定**：[references/06-legacy-rewrite-and-ai-collaboration.md](./references/06-legacy-rewrite-and-ai-collaboration.md)
+- **旧系统重构「依据优先」方法、隐私边界、项目记忆文档与多会话协作约定**：[references/06-legacy-rewrite-and-ai-collaboration.md](./references/06-legacy-rewrite-and-ai-collaboration.md)
+- **双 AI 编码、10 维极端死角猎杀、独立只读审核通用方法与 Skill 生成蓝图**（有本地 Skill 直接用，无则推荐生成）：[references/07-dual-ai-coding-and-review.md](./references/07-dual-ai-coding-and-review.md)
 - **可直接复用的模板与脚本**（架构契约、上线签字清单、越权矩阵、实体-表列核对 SQL）：[assets/](./assets/)
 
 ---
 
 ## 五、交付前通用红线快查（Quick Gate Checklist）
 
-在任何里程碑或版本合入前，逐条核验以下 17 项红线：
+在任何里程碑或版本合入前，逐条核验以下 20 项红线：
 
 1. **迁移不可变**：严禁修改已提交/已执行的版本迁移脚本；结构或种子调整一律追加新版本幂等迁移。
 2. **绝不 `MAX+1` 取号**：所有业务流水号由独立原子序列表生成，并在并发下验证零重号、零死锁。
@@ -135,3 +136,6 @@ description: >-
 15. **业务规则有依据**（重构旧系统时）：每条规则可追溯到旧系统源码或生产数据统计，无依据的标「待确认」，不凭常识实现。
 16. **布局自解释**：页面没有标语、没有「本页用于……」说明段落、没有复述字段名的提示文字和重复的次要标签；遮住所有说明性文字后，新用户和只读可访问性树的智能体都能完成该页主任务。
 17. **UX / DX / AX 同时变好且零破坏**：每项改动都说得出对用户、开发者、智能体各好在哪里；改动前已迁移全部依赖（测试与智能体定位、i18n、快照、接口调用方），改动后本阶段门禁全绿。
+18. **空绑定 `1 = 0`、汇总脱敏与白名单排序**：受限角色未绑定归属对象时强制返回空集（绝不退化为全可见）；跨范围父单据对受限视角置空全局汇总金额防侧信道反推；分页 `sort` 仅认显式白名单（非法 `400`）；附件下载回溯主单鉴权且越权返回 `404`。
+19. **流水账只追加、按阶段分迁移号段**：资金/往来台账只插不改、更正走双向反向冲正（预留 `OPENING` 期初，0 元净额跳过插流水）；迁移脚本按**阶段**分号段（种子随本阶段走），避免 `outOfOrder` 拒载；OpenAPI Schema 与序列化器同步映射并防嵌套 DTO 同名覆盖。
+20. **承载边界清晰、发版先备后验**：简单单表用右侧抽屉，含嵌套子表/宽幅对比/打印预览用独立子页，高频主流程优先同页签原路返回；含迁移发版前必做校验备份，以统一运维属主执行部署，上线后只读核验迁移表、索引、新产物哈希与内部端点 `404`。
