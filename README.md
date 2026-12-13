@@ -17,11 +17,11 @@ enterprise-admin-system/
 ├── SKILL.md                                      # 主入口：核心原则（含 UX/DX/AX）、8 阶段（Phase 0-7）路线图、技术栈适配矩阵与 20 条交付红线
 ├── README.md                                     # 仓库说明与多端安装方式
 ├── references/                                   # 按需加载专题手册（渐进披露）
-│   ├── 01-architecture-and-data-modeling.md      # 模块化单体边界、按阶段迁移号段、单一计算引擎、配置发版化、只追加流水账、幂等键、单位换算与 Diff 同步
-│   ├── 02-auth-rbac-and-workflow.md              # 首登改密、令牌即时撤销、RBAC + DataScope（空绑定 1=0 / 侧信道脱敏 / 附件鉴权）、本人接口与审批流引擎
-│   ├── 03-frontend-ux-and-contracts.md           # 契约先行、OpenAPI 同名覆盖与序列化陷阱、统一选择器、抽屉/子页边界、一页流转、真机 CSS、删字测试与 UI 审核闭环
-│   ├── 04-pitfalls-and-verification.md           # 46 类真库/真机/运维高频踩坑总表 + 4 层强制验收门禁
-│   ├── 05-migration-cutover-and-ops.md           # 旧系统迁移与纸质冷启动割接、零容差对账、容器双拓扑部署、备份同快照演练与安全发版 SOP
+│   ├── 01-architecture-and-data-modeling.md      # 模块化单体边界、按阶段迁移号段、单一计算引擎、配置发版化、只追加流水账、幂等防串单、锁粒度、单位分离与 Diff 同步
+│   ├── 02-auth-rbac-and-workflow.md              # 首登改密、令牌即时撤销、RBAC + DataScope（空绑定 1=0 / 侧信道脱敏 / 附件鉴权）、审批流与外部密钥/SSRF/AI 安全
+│   ├── 03-frontend-ux-and-contracts.md           # 契约先行、OpenAPI 同名覆盖、统一选择器、抽屉/子页边界、断线重试、并发路由/表格/焦点陷阱、删字测试与 UI 审核闭环
+│   ├── 04-pitfalls-and-verification.md           # 55 类真库/真机/CI/运维高频踩坑总表 + 4 层强制验收门禁
+│   ├── 05-migration-cutover-and-ops.md           # 旧系统迁移与纸质冷启动割接、零容差对账、存量核账脚本、容器双拓扑部署、备份同快照演练与安全发版 SOP
 │   ├── 06-legacy-rewrite-and-ai-collaboration.md # 「有依据才实现」方法、原型双轨纪律、隐私边界、项目记忆文档与多会话协作约定
 │   └── 07-dual-ai-coding-and-review.md           # 双 AI 编码、10 维极端死角猎杀、独立只读审核通用方法与专属 Skill 生成蓝图（本地优先、无则引导生成）
 └── assets/                                       # 可直接复用的模板与脚本

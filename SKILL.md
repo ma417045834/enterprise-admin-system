@@ -105,9 +105,9 @@ description: >-
 ## 四、专题参考手册索引（按需阅读）
 
 - **架构边界、配置版本化、快照、取号与数据建模**：[references/01-architecture-and-data-modeling.md](./references/01-architecture-and-data-modeling.md)
-- **认证安全、RBAC、行级数据权限与审批流引擎**：[references/02-auth-rbac-and-workflow.md](./references/02-auth-rbac-and-workflow.md)
+- **认证安全、RBAC、行级数据权限、审批流与外部密钥/SSRF 防护**：[references/02-auth-rbac-and-workflow.md](./references/02-auth-rbac-and-workflow.md)
 - **前后端契约、序列化陷阱、统一选择器、列表/表单 UX、文字减法与 UI 视觉交互审核闭环**：[references/03-frontend-ux-and-contracts.md](./references/03-frontend-ux-and-contracts.md)
-- **真库暴露的高频踩坑总表与 4 层验证门禁**：[references/04-pitfalls-and-verification.md](./references/04-pitfalls-and-verification.md)
+- **真库/真机/CI 高频踩坑总表（55 类）与 4 层验证门禁**：[references/04-pitfalls-and-verification.md](./references/04-pitfalls-and-verification.md)
 - **旧系统历史迁移、零容差对账、容器部署、CI 与备份演练**：[references/05-migration-cutover-and-ops.md](./references/05-migration-cutover-and-ops.md)
 - **旧系统重构「依据优先」方法、隐私边界、项目记忆文档与多会话协作约定**：[references/06-legacy-rewrite-and-ai-collaboration.md](./references/06-legacy-rewrite-and-ai-collaboration.md)
 - **双 AI 编码、10 维极端死角猎杀、独立只读审核通用方法与 Skill 生成蓝图**（有本地 Skill 直接用，无则推荐生成）：[references/07-dual-ai-coding-and-review.md](./references/07-dual-ai-coding-and-review.md)
@@ -125,7 +125,7 @@ description: >-
 4. **精确十进制**：所有金额、税额、比例、配额全链路使用精确十进制，禁用二进制浮点运算。
 5. **DataScope 括号安全**：行级权限 SQL 拼装必须用括号隔离原始 `WHERE` 子句，防止原条件含 `OR` 穿透隔离。
 6. **待办与审批同口径**：审批列表查询条件与审批执行校验逻辑严格一致，不展示当前人无权审批的单据。
-7. **ID 与空值契约安全**：前端禁止用 `typeof id === 'number'` 判别持久化行/树节点，禁止用 `=== null` 判别可能被后端省略的空字段（包括整个 `data`），禁止用 `undefined` 兼作「加载中」标记，分页总数显式转数字。
+7. **ID、空值与 OpenAPI 契约安全**：OpenAPI Schema 与序列化器同步映射并防嵌套 DTO 同名覆盖；前端禁止用 `typeof id === 'number'` 判别持久化行/树节点，禁止用 `=== null` 判别可能被后端省略的空字段（包括整个 `data`），禁止用 `undefined` 兼作「加载中」标记，分页总数显式转数字。
 8. **最小权限基线**：每个业务角色预置最小必要权限，高危权限（账号/角色/系统参数/历史修正）严格隔离，并通过多角色反向越权用例验证。
 9. **明细就地同步**：聚合单据保存与流程模板维护均按主键就地增改删，禁止整删重建破坏历史关联。
 10. **无 Mock 真库走查**：每个上线版本均通过真实目标数据库 + 禁用 Mock 的前端构建验证，且模型字段与真实库列零拼写差异。
@@ -136,6 +136,6 @@ description: >-
 15. **业务规则有依据**（重构旧系统时）：每条规则可追溯到旧系统源码或生产数据统计，无依据的标「待确认」，不凭常识实现。
 16. **布局自解释**：页面没有标语、没有「本页用于……」说明段落、没有复述字段名的提示文字和重复的次要标签；遮住所有说明性文字后，新用户和只读可访问性树的智能体都能完成该页主任务。
 17. **UX / DX / AX 同时变好且零破坏**：每项改动都说得出对用户、开发者、智能体各好在哪里；改动前已迁移全部依赖（测试与智能体定位、i18n、快照、接口调用方），改动后本阶段门禁全绿。
-18. **空绑定 `1 = 0`、汇总脱敏与白名单排序**：受限角色未绑定归属对象时强制返回空集（绝不退化为全可见）；跨范围父单据对受限视角置空全局汇总金额防侧信道反推；分页 `sort` 仅认显式白名单（非法 `400`）；附件下载回溯主单鉴权且越权返回 `404`。
-19. **流水账只追加、按阶段分迁移号段**：资金/往来台账只插不改、更正走双向反向冲正（预留 `OPENING` 期初，0 元净额跳过插流水）；迁移脚本按**阶段**分号段（种子随本阶段走），避免 `outOfOrder` 拒载；OpenAPI Schema 与序列化器同步映射并防嵌套 DTO 同名覆盖。
+18. **空绑定 `1 = 0`、外部凭据隐私与 SSRF 防线**：受限角色未绑定归属对象时强制返回空集；跨范围父单据置空全局汇总金额防侧信道；分页 `sort` 仅认白名单（非法 `400`）；附件回溯主单鉴权且越权返回 `404`；外部 API Key 独立表 AEAD 加密且接口/日志/审计永不输出明文密文，可编辑外调 URL 强制公网 HTTPS + 预检 DNS IP + 禁重定向。
+19. **账实同事务、幂等防串单与按阶段迁移**：流水账只插不改（预留 `OPENING`、0 元跳过插流水），建单/编辑勾选已收款须在同事务调用正式入账；不改主键的串行锁优先用 `FOR NO KEY UPDATE` 防外键互锁；幂等键重放必须核对首次提交内容（同键异单 `409`），资金提交断线锁原单重试；迁移按阶段分号段，预置非内置角色仅对新建行授权。
 20. **承载边界清晰、发版先备后验**：简单单表用右侧抽屉，含嵌套子表/宽幅对比/打印预览用独立子页，高频主流程优先同页签原路返回；含迁移发版前必做校验备份，以统一运维属主执行部署，上线后只读核验迁移表、索引、新产物哈希与内部端点 `404`。
