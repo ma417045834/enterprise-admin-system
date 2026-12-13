@@ -1,0 +1,4 @@
+interface:
+  display_name: "企业管理系统"
+  short_description: "按业务证据设计与验证企业后台、权限、审批、结算和数据迁移"
+  default_prompt: "使用 $enterprise-admin-system 评审这个后台模块，重点检查权限、业务一致性和操作体验。"
