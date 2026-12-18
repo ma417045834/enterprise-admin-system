@@ -14,12 +14,18 @@
 | 通用能力 | 常见可选技术栈示例（可任意替换） | 本 Skill 强制对齐的抽象要求 |
 | --- | --- | --- |
 | 后端运行时与框架 | Java (Spring Boot) / Go (Gin/Fiber) / Node.js (NestJS/Fastify) / Python (FastAPI/Django) / .NET | 分层清晰、支持声明式事务、方法/路由级鉴权与统一异常拦截 |
-| 前端框架与组件库 | React (AntD/shadcn/MUI) / Vue 3 (Element Plus/Naive UI) / Angular / Next.js / Nuxt | 严格类型检查、路由权限守卫、统一请求拦截、统一设计 Token 与组件规范 |
+| 前端框架与组件库 | 无头高定制：React + Tailwind CSS + Radix/Base UI (shadcn/ui) + TanStack Table + RHF/Zod（或 Vue 3 + Tailwind + Reka UI + TanStack Table）；均衡型：Mantine + TanStack Table；传统重框架：AntD / Element Plus | 严格类型检查、路由权限守卫、统一请求拦截、统一设计 Token 与组件规范；新建项目优先无头高定制路线摆脱模板味，存量成熟重框架项目不推倒重写 |
 | 主关系型数据库 | PostgreSQL / MySQL / SQL Server / Oracle | ACID 事务、`DECIMAL/NUMERIC` 精确十进制、行锁或咨询锁、部分/条件唯一索引 |
 | 数据库迁移工具 | Flyway / Liquibase / Prisma Migrate / Alembic / Goose / TypeORM | 版本递增、已发布脚本不可变、支持空库一键初始化与老库增量升级 |
 | 定时任务防重锁 | ShedLock / Redis 分布式锁 / DB 租约锁 / Quartz Cluster | 多实例或重启场景下同一批处理不可并发重入，锁表纳入版本迁移 |
 | 附件/对象存储 | S3 / OSS / COS / MinIO / 本地存储适配器 | 抽象统一存储接口，本地开发可降级磁盘，生产切换对象存储零改业务代码 |
 | 自动化测试 | JUnit/Go test/Pytest/Vitest/Jest/Playwright | 支持纯领域单测、真库集成测试、前端组件测试与多角色 HTTP 鉴权测试 |
+
+### 前端 UI 路线决策（何时放弃传统重框架）
+
+- **新建系统追求一流视觉质感与多项目长期复用（首选）**：采用**无头交互原语 + 原子 CSS + 无样式表格**（如 React 的 `Tailwind CSS + Radix/Base UI (shadcn/ui) + TanStack Table + React Hook Form + Zod`，或 Vue 3 的 `Tailwind + Reka UI + TanStack Table`）。源码自有、零 `!important` 样式覆盖打架、包体积轻、原生支持全站深浅双主题；Phase 1 一次沉淀 8 个企业高频底座组件（见 [03-前端体验与契约 §六](03-frontend-ux-and-contracts.md)），后续多个管理系统可直接复用为内部 UI Kit。
+- **新建系统追求交付速度与现代质感折中**：选用 `Mantine` + `TanStack Table`，开箱即带中文日历、表单、Spotlight（`⌘K`）与弹窗，框架模板味显著轻于传统国内重组件库。
+- **已有大量页面的存量重框架项目（如 AntD Pro / Element Plus）**：**不建议推倒换框架**（70%~80% 重写成本与回归风险远高于最后几分视觉增益）；改为按 [03-前端体验与契约 §6.3](03-frontend-ux-and-contracts.md) 做「读态去灰框印刷化 + 无框语义徽章 + 控件 Token 深度覆写」。
 
 ---
 
