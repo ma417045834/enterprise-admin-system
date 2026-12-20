@@ -8,12 +8,12 @@
 
 | 任务 | 参考内容 |
 | --- | --- |
-| [架构与数据建模](references/01-architecture-and-data-modeling.md) | 模块边界、迁移、计算快照、流水冲正、幂等与外键锁 |
-| [权限与审批](references/02-auth-rbac-and-workflow.md) | RBAC、行级权限、审批状态机、外部凭据与辅助建单 |
-| [前端与接口契约](references/03-frontend-ux-and-contracts.md) | 布局、可访问性、序列化、断线重试、表格交互、焦点与无头 UI 底座 |
+| [架构与数据建模](references/01-architecture-and-data-modeling.md) | 模块边界、计算快照、缓存一致性、敏感审计、通知投递、幂等与冲正 |
+| [权限与审批](references/02-auth-rbac-and-workflow.md) | RBAC、任务与单据范围、审批状态机、外部凭据与辅助建单 |
+| [前端与接口契约](references/03-frontend-ux-and-contracts.md) | 多入口验收、表格和表单、可访问性、序列化、切页和断线核对 |
 | [故障案例与验证](references/04-pitfalls-and-verification.md) | 63 个案例，覆盖数据库、并发、权限、浏览器与部署问题 |
-| [数据迁移与运维](references/05-migration-cutover-and-ops.md) | 冷启动、切换、对账、备份、恢复演练与发版 |
-| [旧系统重构](references/06-legacy-rewrite-and-ai-collaboration.md) | 业务依据、原型与文档分工、隐私边界、项目记忆与风险分级 |
+| [数据迁移与运维](references/05-migration-cutover-and-ops.md) | 源数据完整性、切换、对账、备份、独立恢复与发版 |
+| [旧系统重构](references/06-legacy-rewrite-and-ai-collaboration.md) | 业务依据、原型与文档分工、并行环境隔离、隐私边界与风险分级 |
 | [专项协作](references/07-dual-ai-coding-and-review.md) | 按需使用双模型编码、独立只读复审及边界条件检查 |
 
 界面优先靠布局表达任务，删掉重复说明，保留错误原因、不可逆操作的影响和可访问名称。修改时兼顾用户体验、开发维护和自动化操作，先迁移依赖旧文案的测试与定位方式。
